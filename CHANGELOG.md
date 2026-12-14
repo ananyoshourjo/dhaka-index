@@ -2,6 +2,10 @@
 
 All notable changes are documented here.
 
+## 1.9.3 - 2026-12-14
+
+- Preserve individual IDLC job links when importing vacancies so distinct roles no longer collapse into one careers page.
+
 ## 1.9.2 - 2026-11-27
 
 - Match resume preview bullet wrapping and spacing to the exported PDF.
