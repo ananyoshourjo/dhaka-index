@@ -73,7 +73,10 @@ export function validateJobFeed(input: unknown): FeedDocument {
       throw new Error("Every canonical job URL must use HTTPS.");
     }
 
-    url.hash = "";
+    // IDLC routes each vacancy through the fragment of its careers page.
+    if (!/^https:\/\/apps\.idlc\.com\/career#\/jobsDetails\/[1-9]\d*$/.test(url.href)) {
+      url.hash = "";
+    }
     const canonicalUrl = url.toString();
 
     if (seenUrls.has(canonicalUrl)) {
