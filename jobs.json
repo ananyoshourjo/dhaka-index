@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T17:38:36.639Z",
+  "generatedAt": "2026-12-23T19:09:04.370Z",
   "license": "CC0-1.0",
   "jobs": [
     {
@@ -502,6 +502,17 @@
       "applicationInstructions": "Send your updated CV to career@first4freelancers.com.bd",
       "contentCheckedAt": "2026-12-22T17:37:29.708Z",
       "functionTag": "customer_service"
+    },
+    {
+      "title": "AI-Assisted Software Developer",
+      "company": "Riseup Labs",
+      "url": "https://riseuplabs.com/jobs/ai-assisted-software-developer/",
+      "deadline": "2026-12-31",
+      "description": "Job Overview:\n\nRiseup Labs is hiring an AI-Assisted Software Developer who is comfortable working across the full stack but more importantly, who has already embraced AI-native ways of building software. We’re looking for someone who already codes, and who uses AI agents and modern AI-assisted workflows as a core part of how they build, ship, and debug, not as a novelty.\n\nYou’ll work alongside senior engineers on real client and internal product work, contributing across backend, frontend, database, infrastructure, and deployment — while helping us refine internal best practices for AI-assisted and agentic development.\n\nJob Responsibilities:\nBuild and ship features across the full stack: backend services/APIs, frontend UI, database schemas, and deployment pipelines.\nUse AI coding agents (Claude Code, GitHub Copilot, Cursor, or similar) as a primary development tool — not just autocomplete, but for planning, scaffolding, refactoring, and debugging.\nPractice “vibe coding” responsibly: rapidly prototyping with AI assistance while still validating, testing, and understanding the code you ship.\nApply AIDLC (AI-Driven/Assisted Development Life Cycle) principles, using AI across requirements, design, coding, testing, and deployment stages, not just code generation.\nDesign and orchestrate simple AI agent workflows (multi-step agents, tool use, MCP servers) for internal or client use cases.\nWrite clean, maintainable code and documentation that a human (and an AI agent) can pick up and extend.\nParticipate in code reviews, sprint planning, and contribute to our evolving AI development playbook\nEducational Requirements:\nCurrently completed a degree in CSE, Software Engineering, or a related field (or equivalent self-taught experience)\nExperience Requirement\n\n6 months to 1 year of relevant job experience are encouraged to apply. Freshers are also welcome.\n\nAdditional Requirements:\n\nFull-Stack Fundamentals\n\nBackend: Node.js, Python, or similar (REST/GraphQL API design, authentication, business logic)\nFrontend: HTML/CSS/JS with a modern framework (React, Vue, or similar)\nDatabase design: relational (PostgreSQL/MySQL) and/or NoSQL (MongoDB); schema design, indexing, basic query optimization\nInfra & Deployment: basic understanding of cloud platforms (Azure/AWS/GCP), Docker, CI/CD pipelines, and Git workflows\n\nAI-Native Development Skills\n\nDemonstrated hands-on experience “vibe coding” with AI tools (Claude, ChatGPT, Copilot, Cursor, etc.) — able to show projects or examples.\nPractical understanding of AI agent concepts: prompting, tool/function calling, context management, agent orchestration.\nFamiliarity with AIDLC concepts, using AI meaningfully across the SDLC, not just for code snippets.\nAbility to critically evaluate AI-generated code (spot bugs, security issues, and bad patterns rather than accepting output blindly)\nComfortable writing clear prompts/specs that get consistent, high-quality output from AI tools\nNice to Have\nExposure to MCP (Model Context Protocol) servers or building custom AI tools/integrations.\nExperience with prompt engineering or fine-tuning.\nA portfolio, GitHub, or personal projects that show AI-assisted build process.\nBasic understanding of AI/ML concepts (even without formal ML background).\nWorkplace:\nUttara, Dhaka\nWorking hour:\n09.00 AM to 6.00 PM\nSalary:\nNegotiable (Based on experience and skills).\nCompensation & Other Benefits: (Applicable for Bangladeshi Employees Only)\nAnnual Performance Evaluation and Increment\nFestival Bonus-02 (As Per Company Policy)\nGroup Life and Health Insurance\nFull Subsidized Lunch/Dinner\nAnnual Retreats\nCelebration of Events & Occasions\nTraining & Development by Organization Assigned Consultants\nWeekly 2 holidays\nPaid Time Off 24 days (CL & SL)\nMaternity Leave with benefits (As per the company’s policy)\nPaternity Leave (As per the company’s policy)\nBeravement Leave (As per the company’s policy)\nPublic Holidays as per Riseup Labs calendar",
+      "applyUrl": "https://riseuplabs.com/jobs/ai-assisted-software-developer/",
+      "applicationInstructions": null,
+      "contentCheckedAt": "2026-12-23T19:07:44.870Z",
+      "functionTag": "software_engineering"
     }
   ]
 }
