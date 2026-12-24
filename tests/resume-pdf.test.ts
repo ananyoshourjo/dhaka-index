@@ -104,12 +104,14 @@ test("cover letter names use the same uppercase presentation as resumes", () => 
 
   assert.match(
     route,
-    /h1 \{[^}]*text-transform: uppercase;/,
+    /h2 \{[^}]*text-transform: uppercase;/,
   );
   assert.match(
     builder,
-    /<h2 className="text-\[17pt\] font-bold uppercase tracking-\[0\.01em\]">\s*\{resume\.contact\.name\}/,
+    /<h2 className="text-\[18px\] font-bold uppercase leading-tight">\s*\{contact\.name\}/,
   );
+  assert.equal(route.match(/renderDocumentHeader\(\s*resume\.contact/g)?.length, 2);
+  assert.equal(builder.match(/<DocumentHeader contact=\{resume\.contact\}/g)?.length, 2);
 });
 
 test("cover letter PDF references emit clickable contact links", () => {
@@ -120,16 +122,18 @@ test("cover letter PDF references emit clickable contact links", () => {
 
   assert.match(
     route,
-    /contactLink\(resume\.contact\.phone, `tel:\$\{resume\.contact\.phone\}`\)/,
+    /contactLink\(contact\.phone, `tel:\$\{contact\.phone\}`\)/,
   );
   assert.match(
     route,
-    /contactLink\(resume\.contact\.email, `mailto:\$\{resume\.contact\.email\}`\)/,
+    /contactLink\(contact\.email, `mailto:\$\{contact\.email\}`\)/,
   );
   assert.match(
     route,
-    /contactLink\(\s*resume\.contact\.linkedin,\s*linkedinHref\(resume\.contact\.linkedin\),\s*\)/,
+    /contactLink\(\s*contact\.linkedin,\s*linkedinHref\(contact\.linkedin\),\s*\)/,
   );
+  assert.match(route, /contactLink\(contact\.github, normalizeGitHubLink\(contact\.github\)\)/);
+  assert.match(route, /contactLink\(contact\.website, contact\.website\)/);
   assert.match(
     route,
     /\.link \{ color: #1447e6; text-decoration: underline; \}/,
@@ -146,13 +150,15 @@ test("cover letter contact details include descriptive labels", () => {
     "utf8",
   );
 
-  assert.match(route, /`Phone: \$\{contactLink\(resume\.contact\.phone/);
-  assert.match(route, /`Email: \$\{contactLink\(resume\.contact\.email/);
+  assert.match(route, /`Phone: \$\{contactLink\(contact\.phone/);
+  assert.match(route, /`Email: \$\{contactLink\(contact\.email/);
   assert.match(route, /`LinkedIn: \$\{contactLink\(/);
+  assert.match(route, /\.contact-item \{ white-space: nowrap; \}/);
   assert.match(builder, /label: "Phone"/);
   assert.match(builder, /label: "Email"/);
   assert.match(builder, /label: "LinkedIn"/);
-  assert.match(builder, /\{item\.label\}: \{" "\}/);
+  assert.match(builder, /label: "Website"/);
+  assert.match(builder, /className="whitespace-nowrap">\s*\{item\.label\}: \{" "\}\s*<ResumePreviewLink/);
 });
 
 test("resume builder uses a download menu when a cover letter is available", () => {

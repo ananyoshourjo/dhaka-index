@@ -1,7 +1,7 @@
 "use client";
 
 import { format } from "date-fns";
-import { CalendarDays } from "lucide-react";
+import { Bold, CalendarDays, Italic, List, ListOrdered } from "lucide-react";
 import { useActionState, useCallback, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,17 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import {
+  plainTextToRichText,
+  sanitizeRichTextHtml,
+} from "../../../src/lib/rich-text";
+
+const descriptionFormatting = [
+  { command: "bold", label: "Bold", icon: Bold },
+  { command: "italic", label: "Italic", icon: Italic },
+  { command: "insertUnorderedList", label: "Bulleted list", icon: List },
+  { command: "insertOrderedList", label: "Numbered list", icon: ListOrdered },
+] as const;
 
 export type AddManualJobState = {
   error: string | null;
@@ -45,12 +56,14 @@ export function AddJobForm({ action }: { action: AddManualJobAction }) {
   const [deadlineValue, setDeadlineValue] = useState("");
   const [showError, setShowError] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const descriptionRef = useRef<HTMLDivElement>(null);
 
   const clientAction = useCallback(
     async (
       previousState: AddManualJobState,
       formData: FormData,
     ): Promise<AddManualJobState> => {
+      formData.set("description", descriptionRef.current?.innerHTML ?? "");
       const nextState = await action(previousState, formData);
 
       if (nextState.successId) {
@@ -123,16 +136,50 @@ export function AddJobForm({ action }: { action: AddManualJobAction }) {
             />
           </label>
 
-          <label className="grid gap-1.5 text-sm font-medium">
-            Job description
-            <textarea
-              name="description"
-              rows={6}
-              maxLength={50000}
-              required
-              className="min-h-32 rounded-md border bg-background px-3 py-2 text-sm font-normal focus-visible:outline-2 focus-visible:outline-offset-2"
-            />
-          </label>
+          <div className="grid gap-1.5 text-sm">
+            <span id="job-description-label" className="font-medium">Job description</span>
+            <div className="rounded-md border bg-background">
+              <div className="flex flex-wrap gap-1 border-b p-1">
+                {descriptionFormatting.map(({ command, label, icon: Icon }) => (
+                  <Button
+                    key={command}
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={label}
+                    title={label}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      descriptionRef.current?.focus();
+                      document.execCommand(command);
+                    }}
+                  >
+                    <Icon aria-hidden="true" />
+                  </Button>
+                ))}
+              </div>
+              <div
+                ref={descriptionRef}
+                contentEditable
+                role="textbox"
+                aria-labelledby="job-description-label"
+                aria-multiline="true"
+                aria-required="true"
+                className="min-h-32 break-words px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 [&_a]:underline [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:pl-5 [&_ul]:pl-5"
+                onPaste={(event) => {
+                  event.preventDefault();
+                  const html = event.clipboardData.getData("text/html");
+                  const text = event.clipboardData.getData("text/plain");
+                  document.execCommand(
+                    "insertHTML",
+                    false,
+                    (html && sanitizeRichTextHtml(html)) || plainTextToRichText(text),
+                  );
+                }}
+                onDrop={(event) => event.preventDefault()}
+              />
+            </div>
+          </div>
           <label className="grid gap-1.5 text-sm font-medium">
             Application or candidate login URL
             <Input
