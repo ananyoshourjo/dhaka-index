@@ -68,6 +68,21 @@ export async function getUserAvatarUrl(
 export async function getRegisteredUsers() {
   const result = await statement(
     `
+        WITH session_counts AS (
+          SELECT "userId", COUNT(*) AS sessionCount
+          FROM "session"
+          GROUP BY "userId"
+        ),
+        job_counts AS (
+          SELECT
+            state.user_id,
+            COUNT(state.bookmarked_at) AS savedJobs,
+            COUNT(state.archived_at) AS archivedJobs
+          FROM job_user_state AS state
+          JOIN jobs ON jobs.id = state.job_id AND jobs.deleted_at IS NULL
+          WHERE state.bookmarked_at IS NOT NULL OR state.archived_at IS NOT NULL
+          GROUP BY state.user_id
+        )
         SELECT
           "user"."id",
           "user"."name",
@@ -75,32 +90,21 @@ export async function getRegisteredUsers() {
           "user"."emailVerified",
           "user"."image",
           profile.content_json AS profileContentJson,
-          MAX(profile_photo.updated_at) AS profilePhotoUpdatedAt,
+          profile_photo.updated_at AS profilePhotoUpdatedAt,
           "user"."createdAt",
           "user"."updatedAt",
-          COUNT(DISTINCT "session"."id") AS sessionCount,
-          COUNT(DISTINCT bookmarked_job.id) AS savedJobs,
-          COUNT(DISTINCT archived_job.id) AS archivedJobs
+          COALESCE(session_counts.sessionCount, 0) AS sessionCount,
+          COALESCE(job_counts.savedJobs, 0) AS savedJobs,
+          COALESCE(job_counts.archivedJobs, 0) AS archivedJobs
         FROM "user"
-        LEFT JOIN "session"
-          ON "session"."userId" = "user"."id"
+        LEFT JOIN session_counts
+          ON session_counts."userId" = "user"."id"
         LEFT JOIN resume_profiles AS profile
           ON profile.id = 'profile:' || "user"."id"
         LEFT JOIN profile_photos AS profile_photo
           ON profile_photo.user_id = "user"."id"
-        LEFT JOIN job_user_state AS bookmarked
-          ON bookmarked.user_id = "user"."id"
-          AND bookmarked.bookmarked_at IS NOT NULL
-        LEFT JOIN jobs AS bookmarked_job
-          ON bookmarked_job.id = bookmarked.job_id
-          AND bookmarked_job.deleted_at IS NULL
-        LEFT JOIN job_user_state AS archived
-          ON archived.user_id = "user"."id"
-          AND archived.archived_at IS NOT NULL
-        LEFT JOIN jobs AS archived_job
-          ON archived_job.id = archived.job_id
-          AND archived_job.deleted_at IS NULL
-        GROUP BY "user"."id"
+        LEFT JOIN job_counts
+          ON job_counts.user_id = "user"."id"
         ORDER BY "user"."createdAt" DESC
     `,
   ).all<RegisteredUserRow>();
