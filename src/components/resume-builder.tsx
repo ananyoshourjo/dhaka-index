@@ -1479,14 +1479,12 @@ function ResumePreviewLink({
   );
 }
 
-function DocumentHeader({
+function DocumentContactLine({
   contact,
-  photoUrl,
-  children,
+  className,
 }: {
   contact: ResumeContent["contact"];
-  photoUrl: string;
-  children?: React.ReactNode;
+  className: string;
 }) {
   const contactItems = [
     {
@@ -1516,6 +1514,32 @@ function DocumentHeader({
     },
   ].filter((item) => item.value.trim());
 
+  return contactItems.length > 0 ? (
+    <p className={className}>
+      {contactItems.map((item, index) => (
+        <span key={item.label}>
+          {index > 0 ? " | " : null}
+          <span className="whitespace-nowrap">
+            {item.label}: {" "}
+            <ResumePreviewLink href={item.href}>
+              {item.value}
+            </ResumePreviewLink>
+          </span>
+        </span>
+      ))}
+    </p>
+  ) : null;
+}
+
+function ResumeDocumentHeader({
+  contact,
+  photoUrl,
+  children,
+}: {
+  contact: ResumeContent["contact"];
+  photoUrl: string;
+  children?: React.ReactNode;
+}) {
   return (
     <header
       className={cn(
@@ -1529,21 +1553,7 @@ function DocumentHeader({
             {contact.name}
           </h2>
         ) : null}
-        {contactItems.length > 0 ? (
-          <p className="mt-[6px] text-[11.5px] leading-tight">
-            {contactItems.map((item, index) => (
-              <span key={item.label}>
-                {index > 0 ? " | " : null}
-                <span className="whitespace-nowrap">
-                  {item.label}: {" "}
-                  <ResumePreviewLink href={item.href}>
-                    {item.value}
-                  </ResumePreviewLink>
-                </span>
-              </span>
-            ))}
-          </p>
-        ) : null}
+        <DocumentContactLine contact={contact} className="mt-[6px] text-[11.5px] leading-tight" />
         {children}
       </div>
       {photoUrl ? (
@@ -1560,18 +1570,20 @@ function DocumentHeader({
   );
 }
 
-function CoverLetterPreview({
-  resume,
-  photoUrl,
-}: {
-  resume: ResumeContent;
-  photoUrl: string;
-}) {
+function CoverLetterPreview({ resume }: { resume: ResumeContent }) {
   return (
-    <article className="cover-letter-document-font absolute top-0 left-0 h-[11in] w-[8.5in] overflow-hidden bg-transparent px-[0.25in] pt-[0.25in] pb-[1in] text-[11pt] leading-[1.45] text-black">
-      <DocumentHeader contact={resume.contact} photoUrl={photoUrl} />
+    <article className="cover-letter-document-font absolute top-0 left-0 h-[11in] w-[8.5in] overflow-hidden bg-transparent p-[1in] text-[11pt] leading-[1.45] text-black">
+      <header className="border-b border-neutral-300 pb-[0.16in]">
+        {resume.contact.name ? (
+          <h2 className="text-[22px] leading-[1.2] font-bold">{resume.contact.name}</h2>
+        ) : null}
+        <DocumentContactLine
+          contact={resume.contact}
+          className="mt-[6px] text-[12.5px] leading-[1.35] text-neutral-700"
+        />
+      </header>
       <div
-        className="cover-letter-rich-text mx-[0.75in] mt-[0.42in]"
+        className="cover-letter-rich-text mt-[0.34in]"
         dangerouslySetInnerHTML={{
           __html: normalizeRichTextHtml(resume.coverLetter.body),
         }}
@@ -4676,7 +4688,7 @@ export function ResumeBuilder({
           >
             {hasPreviewContent ? (
               <>
-                <DocumentHeader contact={resume.contact} photoUrl={documentPhotoUrl}>
+                <ResumeDocumentHeader contact={resume.contact} photoUrl={documentPhotoUrl}>
                   {resume.summary.included &&
                   hasRichTextContent(resume.summary.value) ? (
                     <RichTextPreview
@@ -4684,7 +4696,7 @@ export function ResumeBuilder({
                       value={resume.summary.value}
                     />
                   ) : null}
-                </DocumentHeader>
+                </ResumeDocumentHeader>
 
                 <div className="mt-[12px] grid gap-[9px] text-[11.5px] leading-[1.18]">
               {visibleWork.length > 0 ? (
@@ -5055,7 +5067,7 @@ export function ResumeBuilder({
             ) : null}
           </article>
           {resume.coverLetter.included ? (
-            <CoverLetterPreview resume={resume} photoUrl={documentPhotoUrl} />
+            <CoverLetterPreview resume={resume} />
           ) : null}
           </div>
         </div>

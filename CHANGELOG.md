@@ -2,6 +2,10 @@
 
 All notable changes are documented here.
 
+## 1.9.5 - 2026-12-24
+
+- Give the cover letter a photo-free header aligned with the letter body, with website and GitHub links in preview and PDF.
+
 ## 1.9.4 - 2026-12-24
 
 - Match the cover letter header to the resume in preview and PDF, including the website and GitHub label and link wrapping.

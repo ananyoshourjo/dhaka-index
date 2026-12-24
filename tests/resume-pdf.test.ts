@@ -92,7 +92,7 @@ test("resume bullets and descriptions use selection-only rich-text formatting", 
   assert.match(route, /renderRichTextHtml\(item\.description\)/);
 });
 
-test("cover letter names use the same uppercase presentation as resumes", () => {
+test("cover letter uses a photo-free header aligned with the body", () => {
   const route = fs.readFileSync(
     path.join(process.cwd(), "src", "app", "api", "resume", "pdf", "route.ts"),
     "utf8",
@@ -102,16 +102,16 @@ test("cover letter names use the same uppercase presentation as resumes", () => 
     "utf8",
   );
 
-  assert.match(
-    route,
-    /h2 \{[^}]*text-transform: uppercase;/,
-  );
-  assert.match(
-    builder,
-    /<h2 className="text-\[18px\] font-bold uppercase leading-tight">\s*\{contact\.name\}/,
-  );
-  assert.equal(route.match(/renderDocumentHeader\(\s*resume\.contact/g)?.length, 2);
-  assert.equal(builder.match(/<DocumentHeader contact=\{resume\.contact\}/g)?.length, 2);
+  const coverPdf = route.slice(route.indexOf("function buildCoverLetterHtml"), route.indexOf("export async function POST"));
+  const coverPreview = builder.slice(builder.indexOf("function CoverLetterPreview"), builder.indexOf("export function ResumeBuilder"));
+
+  assert.match(coverPdf, /main \{[^}]*padding: 1in;/);
+  assert.match(coverPdf, /\.body \{[^}]*margin-top: \.34in; \}/);
+  assert.match(coverPdf, /<header>[\s\S]*renderContactLine\(resume\.contact\)/);
+  assert.doesNotMatch(coverPdf, /<img|photoUrl|renderResumeHeader/);
+  assert.match(coverPreview, /<article[^>]*p-\[1in\]/);
+  assert.match(coverPreview, /<header[\s\S]*<DocumentContactLine/);
+  assert.doesNotMatch(coverPreview, /<img|photoUrl|ResumeDocumentHeader|\bmx-/);
 });
 
 test("cover letter PDF references emit clickable contact links", () => {
