@@ -7,10 +7,12 @@ import { JobPageActions } from "@/components/job-page-actions";
 import type { JobDetail } from "@/lib/cloud-db";
 import { todayDhaka } from "@/lib/time";
 import { getJobPath } from "@/lib/job-url";
-import { splitJobDescription } from "@/lib/job-description";
+import { readRichJobDescription, splitJobDescription } from "@/lib/job-description";
 
 export function JobDetailView({ job, signedIn }: { job: JobDetail; signedIn: boolean }) {
-  const content = splitJobDescription(job.description ?? "", job.applicationInstructions);
+  const description = job.description ?? "";
+  const richDescription = readRichJobDescription(description);
+  const content = splitJobDescription(richDescription === null ? description : "", job.applicationInstructions);
   const closed = Boolean(job.expiredAt || (job.deadlineAt && job.deadlineAt < todayDhaka()));
   const deadline = job.deadlineAt
     ? new Intl.DateTimeFormat("en", {
@@ -71,7 +73,12 @@ export function JobDetailView({ job, signedIn }: { job: JobDetail; signedIn: boo
         <div className="mt-6 divide-y border-y sm:mt-8">
           <section aria-labelledby="description-heading" className="space-y-5 py-7">
             <h2 id="description-heading" className="font-semibold">About this role</h2>
-            {content.description ? <JobDescription text={content.description} /> : (
+            {richDescription ? (
+              <div
+                className="space-y-4 break-words text-sm leading-6 text-foreground/90 [&_a]:underline [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:pl-5 [&_ul]:pl-5"
+                dangerouslySetInnerHTML={{ __html: richDescription }}
+              />
+            ) : content.description ? <JobDescription text={content.description} /> : (
               <p className="text-sm leading-6 text-muted-foreground">The employer’s description is currently unavailable.</p>
             )}
           </section>

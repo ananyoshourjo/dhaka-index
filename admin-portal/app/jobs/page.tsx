@@ -12,6 +12,7 @@ import {
   type EditableJobField,
 } from "@/app/lib/jobs";
 import { requireAdmin } from "@/app/lib/session";
+import { encodeRichJobDescription } from "../../../src/lib/job-description";
 import {
   hasActiveJobFilters,
   parseActiveJobFilters,
@@ -39,7 +40,7 @@ async function addManualJobAction(
       company: String(formData.get("company") ?? ""),
       title: String(formData.get("title") ?? ""),
       detailUrl: String(formData.get("detailUrl") ?? ""),
-      description: String(formData.get("description") ?? ""),
+      description: encodeRichJobDescription(String(formData.get("description") ?? "")),
       applyUrl: String(formData.get("applyUrl") ?? ""),
       deadlineAt: String(formData.get("deadlineAt") ?? ""),
     });

@@ -1,5 +1,25 @@
 import { richTextToPlainText, sanitizeRichTextHtml } from "./rich-text";
 
+const richDescriptionMarker = "<!-- dhaka-index:rich-description -->";
+
+export function encodeRichJobDescription(value: string) {
+  const html = sanitizeRichTextHtml(value);
+  if (!richTextToPlainText(html)) {
+    throw new Error("Job description is required.");
+  }
+  const description = richDescriptionMarker + html;
+  if (description.length > 50000) {
+    throw new Error("Job description is too long.");
+  }
+  return description;
+}
+
+export function readRichJobDescription(value: string) {
+  return value.startsWith(richDescriptionMarker)
+    ? sanitizeRichTextHtml(value.slice(richDescriptionMarker.length))
+    : null;
+}
+
 export type DescriptionBlock =
   | { type: "heading"; text: string }
   | { type: "paragraph"; text: string }

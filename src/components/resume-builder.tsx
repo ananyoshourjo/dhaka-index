@@ -1479,63 +1479,101 @@ function ResumePreviewLink({
   );
 }
 
-function CoverLetterPreview({
-  left,
-  resume,
+function DocumentHeader({
+  contact,
+  photoUrl,
+  children,
 }: {
-  left: string;
-  resume: ResumeContent;
+  contact: ResumeContent["contact"];
+  photoUrl: string;
+  children?: React.ReactNode;
 }) {
-  const coverLetter = resume.coverLetter;
   const contactItems = [
     {
       label: "Phone",
-      value: resume.contact.phone,
-      href: contactUrl("tel", resume.contact.phone),
+      value: contact.phone,
+      href: contactUrl("tel", contact.phone),
     },
     {
       label: "Email",
-      value: resume.contact.email,
-      href: contactUrl("mailto", resume.contact.email),
+      value: contact.email,
+      href: contactUrl("mailto", contact.email),
     },
     {
       label: "LinkedIn",
-      value: resume.contact.linkedin,
-      href: safeLinkedInUrl(resume.contact.linkedin),
+      value: contact.linkedin,
+      href: safeLinkedInUrl(contact.linkedin),
     },
     {
       label: "GitHub",
-      value: resume.contact.github ?? "",
-      href: normalizeGitHubLink(resume.contact.github),
+      value: contact.github ?? "",
+      href: normalizeGitHubLink(contact.github),
+    },
+    {
+      label: "Website",
+      value: contact.website,
+      href: normalizeResumeLink(contact.website),
     },
   ].filter((item) => item.value.trim());
 
   return (
-    <article
-      className="cover-letter-document-font absolute top-0 h-[11in] w-[8.5in] overflow-hidden bg-transparent p-[1in] text-[11pt] leading-[1.45] text-black"
-      style={{ left }}
+    <header
+      className={cn(
+        "resume-document-font",
+        photoUrl && "grid grid-cols-[1fr_1.28in] gap-[0.25in]",
+      )}
     >
-      <header className="border-b border-neutral-300 pb-[0.18in]">
-        <h2 className="text-[17pt] font-bold uppercase tracking-[0.01em]">
-          {resume.contact.name}
-        </h2>
-        <p className="mt-[0.06in] text-[9.5pt] text-neutral-700">
-          {contactItems.map((item, index) => (
-            <span key={`${item.value}-${index}`}>
-              {index > 0 ? " | " : null}
-              {item.label}: {" "}
-              <ResumePreviewLink href={item.href}>
-                {item.value}
-              </ResumePreviewLink>
-            </span>
-          ))}
-        </p>
-      </header>
+      <div>
+        {contact.name ? (
+          <h2 className="text-[18px] font-bold uppercase leading-tight">
+            {contact.name}
+          </h2>
+        ) : null}
+        {contactItems.length > 0 ? (
+          <p className="mt-[6px] text-[11.5px] leading-tight">
+            {contactItems.map((item, index) => (
+              <span key={item.label}>
+                {index > 0 ? " | " : null}
+                <span className="whitespace-nowrap">
+                  {item.label}: {" "}
+                  <ResumePreviewLink href={item.href}>
+                    {item.value}
+                  </ResumePreviewLink>
+                </span>
+              </span>
+            ))}
+          </p>
+        ) : null}
+        {children}
+      </div>
+      {photoUrl ? (
+        <div className="h-[1.55in] w-[1.28in] border border-black">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photoUrl}
+            alt=""
+            className="size-full object-cover"
+          />
+        </div>
+      ) : null}
+    </header>
+  );
+}
 
+function CoverLetterPreview({
+  resume,
+  photoUrl,
+}: {
+  resume: ResumeContent;
+  photoUrl: string;
+}) {
+  return (
+    <article className="cover-letter-document-font absolute top-0 left-0 h-[11in] w-[8.5in] overflow-hidden bg-transparent px-[0.25in] pt-[0.25in] pb-[1in] text-[11pt] leading-[1.45] text-black">
+      <DocumentHeader contact={resume.contact} photoUrl={photoUrl} />
       <div
-        className="cover-letter-rich-text mt-[0.42in]"
+        className="cover-letter-rich-text mx-[0.75in] mt-[0.42in]"
         dangerouslySetInnerHTML={{
-          __html: normalizeRichTextHtml(coverLetter.body),
+          __html: normalizeRichTextHtml(resume.coverLetter.body),
         }}
       />
     </article>
@@ -2735,33 +2773,7 @@ export function ResumeBuilder({
     resumePageCount + (resume.coverLetter.included ? 1 : 0);
   const documentPhotoUrl = resume.contact.photoIncluded === false ? "" : photoUrl;
   const hasPreviewContent = hasResumeContent(resume, documentPhotoUrl);
-  const previewContactItems = [
-    {
-      label: "Phone",
-      value: resume.contact.phone,
-      href: contactUrl("tel", resume.contact.phone),
-    },
-    {
-      label: "Email",
-      value: resume.contact.email,
-      href: contactUrl("mailto", resume.contact.email),
-    },
-    {
-      label: "LinkedIn",
-      value: resume.contact.linkedin,
-      href: safeLinkedInUrl(resume.contact.linkedin),
-    },
-    {
-      label: "GitHub",
-      value: resume.contact.github ?? "",
-      href: normalizeGitHubLink(resume.contact.github),
-    },
-    {
-      label: "Website",
-      value: resume.contact.website,
-      href: normalizeResumeLink(resume.contact.website),
-    },
-  ].filter((item) => item.value.trim());
+
 
   return (
     <main
@@ -4664,51 +4676,15 @@ export function ResumeBuilder({
           >
             {hasPreviewContent ? (
               <>
-                <header
-                  className={cn(
-                    documentPhotoUrl && "grid grid-cols-[1fr_1.28in] gap-[0.25in]",
-                  )}
-                >
-                  <div>
-                    {resume.contact.name ? (
-                      <h2 className="text-[18px] font-bold uppercase leading-tight">
-                        {resume.contact.name}
-                      </h2>
-                    ) : null}
-                    {previewContactItems.length > 0 ? (
-                      <p className="mt-[6px] text-[11.5px] leading-tight">
-                        {previewContactItems.map((item, index) => (
-                          <span key={item.label}>
-                            {index > 0 ? " | " : null}
-                            <span className="whitespace-nowrap">
-                              {item.label}: {" "}
-                              <ResumePreviewLink href={item.href}>
-                                {item.value}
-                              </ResumePreviewLink>
-                            </span>
-                          </span>
-                        ))}
-                      </p>
-                    ) : null}
-                    {resume.summary.included &&
-                    hasRichTextContent(resume.summary.value) ? (
-                      <RichTextPreview
-                        className="mt-[15px] text-[11.5px] leading-[1.18]"
-                        value={resume.summary.value}
-                      />
-                    ) : null}
-                  </div>
-                  {documentPhotoUrl ? (
-                    <div className="h-[1.55in] w-[1.28in] border border-black">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={documentPhotoUrl}
-                        alt=""
-                        className="size-full object-cover"
-                      />
-                    </div>
+                <DocumentHeader contact={resume.contact} photoUrl={documentPhotoUrl}>
+                  {resume.summary.included &&
+                  hasRichTextContent(resume.summary.value) ? (
+                    <RichTextPreview
+                      className="mt-[15px] text-[11.5px] leading-[1.18]"
+                      value={resume.summary.value}
+                    />
                   ) : null}
-                </header>
+                </DocumentHeader>
 
                 <div className="mt-[12px] grid gap-[9px] text-[11.5px] leading-[1.18]">
               {visibleWork.length > 0 ? (
@@ -5079,7 +5055,7 @@ export function ResumeBuilder({
             ) : null}
           </article>
           {resume.coverLetter.included ? (
-            <CoverLetterPreview left="0" resume={resume} />
+            <CoverLetterPreview resume={resume} photoUrl={documentPhotoUrl} />
           ) : null}
           </div>
         </div>

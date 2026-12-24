@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { normalizeJobDescription, splitJobDescription } from "../src/lib/job-description";
+import { encodeRichJobDescription, normalizeJobDescription, readRichJobDescription, splitJobDescription } from "../src/lib/job-description";
+
+test("admin descriptions preserve formatting through storage and rendering", () => {
+  const html = '<p><b>Build</b> <i>useful</i> tools.</p><ol><li>Design</li></ol>';
+  const stored = encodeRichJobDescription(html.replace("<p>", '<p onclick="example()">'));
+  assert.equal(readRichJobDescription(stored), html);
+  assert.equal(readRichJobDescription("A legacy job description"), null);
+  assert.throws(() => encodeRichJobDescription("<div><br></div>"), /required/);
+  assert.throws(() => encodeRichJobDescription("a".repeat(50001)), /too long/);
+});
 
 test("normalization creates headings and lists while keeping wrapped content", () => {
   assert.deepEqual(normalizeJobDescription("Responsibilities\n\n• Build tools\nfor customers\n\n• Review work\n\nRequirements:\n\nA degree.\nRelevant experience."), [
