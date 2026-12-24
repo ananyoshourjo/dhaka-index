@@ -179,7 +179,7 @@ const documentHeaderCss = `
   .photo { width: 1.28in; height: 1.55in; border: 1px solid #000; object-fit: cover; }
 `;
 
-function renderDocumentHeader(contact: ResumeContent["contact"], summaryHtml = "") {
+function renderContactLine(contact: ResumeContent["contact"]) {
   const contactLine = [
     contact.phone
       ? `Phone: ${contactLink(contact.phone, `tel:${contact.phone}`)}`
@@ -204,11 +204,15 @@ function renderDocumentHeader(contact: ResumeContent["contact"], summaryHtml = "
     .map((item) => `<span class="contact-item">${item}</span>`)
     .join(" | ");
 
+  return contactLine ? `<p class="contact">${contactLine}</p>` : "";
+}
+
+function renderResumeHeader(contact: ResumeContent["contact"], summaryHtml: string) {
   return `
     <header class="${contact.photoUrl ? "" : "header-no-photo"}">
       <div>
         ${contact.name ? `<h2>${escapeHtml(contact.name)}</h2>` : ""}
-        ${contactLine ? `<p class="contact">${contactLine}</p>` : ""}
+        ${renderContactLine(contact)}
         ${summaryHtml}
       </div>
       ${
@@ -557,7 +561,7 @@ function buildResumeHtml(
           ${
             hasContent
               ? `
-                ${renderDocumentHeader(
+                ${renderResumeHeader(
                   resume.contact,
                   resume.summary.included && summary
                     ? `<div class="summary rich-text-inline">${summary}</div>`
@@ -594,11 +598,14 @@ function buildCoverLetterHtml(resume: ResumeContent, fontCss: string) {
           * { box-sizing: border-box; }
           ${fontCss}
           body { margin: 0; color: #000; font-family: "Arimo", sans-serif; }
-          main { width: 8.5in; height: 11in; overflow: hidden; padding: .25in .25in 1in; font-size: 11pt; line-height: 1.45; }
+          main { width: 8.5in; height: 11in; overflow: hidden; padding: 1in; font-size: 11pt; line-height: 1.45; }
           p { margin: 0; }
-          ${documentHeaderCss}
+          header { border-bottom: 1px solid #d4d4d4; padding-bottom: .16in; }
+          h1 { margin: 0; font-size: 22px; line-height: 1.2; }
+          .contact { margin-top: 6px; color: #404040; font-size: 12.5px; line-height: 1.35; }
+          .contact-item { white-space: nowrap; }
           .link { color: #1447e6; text-decoration: underline; }
-          .body { display: grid; gap: .18in; margin: .42in .75in 0; }
+          .body { display: grid; gap: .18in; margin-top: .34in; }
           .body > * { margin: 0; }
           .body ul, .body ol { margin: 0; padding-left: .3in; }
           .body ul { list-style: disc; }
@@ -608,7 +615,10 @@ function buildCoverLetterHtml(resume: ResumeContent, fontCss: string) {
       </head>
       <body>
         <main>
-          ${renderDocumentHeader(resume.contact)}
+          <header>
+            ${resume.contact.name ? `<h1>${escapeHtml(resume.contact.name)}</h1>` : ""}
+            ${renderContactLine(resume.contact)}
+          </header>
           <div class="body">${body}</div>
         </main>
       </body>
@@ -665,17 +675,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing resume." }, { status: 400 });
     }
 
+    const requestedDocument = payload.document ?? "resume";
+    const coverLetterRequested = requestedDocument === "coverLetter";
     const resume = sanitizeResumeForPdf(
       payload.resume,
-      await getProfilePhotoDataUrl(session.user.id),
+      coverLetterRequested ? "" : await getProfilePhotoDataUrl(session.user.id),
     );
-    const requestedDocument = payload.document ?? "resume";
     const { ASSETS, BROWSER } = getCloudflareEnv();
-    const fonts = await Promise.all([
-      getPdfFontCss(ASSETS, "Geist"),
-      ...(requestedDocument === "coverLetter" ? [getPdfFontCss(ASSETS, "Arimo")] : []),
-    ]);
-    const fontCss = fonts.join("\n");
+    const fontCss = await getPdfFontCss(ASSETS, coverLetterRequested ? "Arimo" : "Geist");
     const html =
       requestedDocument === "coverLetter"
         ? buildCoverLetterHtml(resume, fontCss)
