@@ -6,6 +6,7 @@ All notable changes are documented here.
 
 - Match the cover letter header to the resume in preview and PDF, including the website and GitHub label and link wrapping.
 - Preserve rich text formatting in job descriptions added through the admin portal.
+- Update Better Auth to 1.7.16 in the web app and admin portal.
 
 ## 1.9.3 - 2026-12-14
 
