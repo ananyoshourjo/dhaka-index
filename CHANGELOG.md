@@ -2,6 +2,10 @@
 
 All notable changes are documented here.
 
+## 1.9.6 - 2026-12-24
+
+- Reduce database reads in the admin user list to help prevent outages when the daily database limit is reached.
+
 ## 1.9.5 - 2026-12-24
 
 - Give the cover letter a photo-free header aligned with the letter body, with website and GitHub links in preview and PDF.
