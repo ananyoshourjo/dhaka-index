@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T09:14:11.385Z",
+  "generatedAt": "2026-12-26T19:06:37.653Z",
   "license": "CC0-1.0",
   "jobs": [
     {
@@ -568,6 +568,17 @@
       "applicationInstructions": null,
       "contentCheckedAt": "2026-12-24T09:13:26.493Z",
       "functionTag": "sales_business_development"
+    },
+    {
+      "title": "Software Engineer, Information Technology",
+      "company": "MetLife Bangladesh",
+      "url": "https://thecvguy.net/mnc-jobs/metlife-software-engineer-information-technology-2026/",
+      "deadline": "2026-12-31",
+      "description": "Key Responsibilities\nDesign, develop and maintain enterprise software solutions on-premise and in the cloud\nWork with local and international teams across the full application development lifecycle\nPartner with stakeholders on development initiatives and data management standards\nUse stakeholder feedback to improve solutions\nUpdate senior stakeholders on solutions, timelines and issues\nRequirements\nBachelor’s degree in Computer Science or Information Technology\n5 to 7 years of technical experience in software development\nHands-on DevOps experience, including Azure, GitHub, Docker and Kubernetes\nExpertise in .NET Core or Java Spring / Spring Boot and RESTful Web APIs\nJavaScript, jQuery, ReactJS and React Native\nMS SQL Server, DB2 and SQL reporting services",
+      "applyUrl": "https://www.linkedin.com/jobs/view/4506145988/",
+      "applicationInstructions": null,
+      "contentCheckedAt": "2026-12-26T19:05:21.238Z",
+      "functionTag": "software_engineering"
     }
   ]
 }
