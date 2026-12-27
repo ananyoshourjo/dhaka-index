@@ -2,6 +2,10 @@
 
 All notable changes are documented here.
 
+## 1.9.7 - 2026-12-27
+
+- Hide jobs once their application deadline passes, even when the job feed has not changed.
+
 ## 1.9.6 - 2026-12-24
 
 - Reduce database reads in the admin user list to help prevent outages when the daily database limit is reached.

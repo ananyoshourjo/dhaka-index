@@ -480,6 +480,47 @@ export async function restoreMissingFeedJobsWithFutureDeadline() {
   return result.meta.changes ?? 0;
 }
 
+/**
+ * Expires feed jobs whose deadline has passed, listed or not. Jobs without a
+ * deadline expire only when a feed import (`importedAt`) did not include them.
+ */
+function expireFeedJobsStatement(
+  db: D1Database,
+  checkedAt: string,
+  importedAt: string | null,
+) {
+  return db
+    .prepare(
+      `
+        UPDATE jobs
+        SET expired_at = ?, expiry_reason = 'missing-from-official-feed'
+        WHERE source_key = 'dhaka-index-feed'
+          AND expired_at IS NULL
+          AND deleted_at IS NULL
+          AND CASE
+            WHEN CASE
+              WHEN admin_deadline_override = 1 THEN admin_deadline_at
+              ELSE deadline_at
+            END IS NULL THEN last_seen_at <> ?
+            ELSE CASE
+              WHEN admin_deadline_override = 1 THEN admin_deadline_at
+              ELSE deadline_at
+            END < ?
+          END
+      `,
+    )
+    .bind(checkedAt, importedAt, todayDhaka());
+}
+
+export async function expireFeedJobsPastDeadline(checkedAt: string) {
+  const result = await expireFeedJobsStatement(
+    getCloudflareDb(),
+    checkedAt,
+    null,
+  ).run();
+  return result.meta.changes ?? 0;
+}
+
 export async function applyOfficialFeed(
   jobs: OfficialFeedJob[],
   input: {
@@ -574,28 +615,7 @@ export async function applyOfficialFeed(
 
   statements.push(
     restoreMissingFeedJobsStatement(db),
-    db
-      .prepare(
-        `
-          UPDATE jobs
-          SET expired_at = ?, expiry_reason = 'missing-from-official-feed'
-          WHERE source_key = 'dhaka-index-feed'
-            AND last_seen_at <> ?
-            AND expired_at IS NULL
-            AND deleted_at IS NULL
-            AND (
-              CASE
-                WHEN admin_deadline_override = 1 THEN admin_deadline_at
-                ELSE deadline_at
-              END IS NULL
-              OR CASE
-                WHEN admin_deadline_override = 1 THEN admin_deadline_at
-                ELSE deadline_at
-              END < ?
-            )
-        `,
-      )
-      .bind(input.checkedAt, input.checkedAt, todayDhaka()),
+    expireFeedJobsStatement(db, input.checkedAt, input.checkedAt),
     db
       .prepare(
         `

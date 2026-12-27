@@ -170,19 +170,18 @@ UPDATE jobs
 SET expired_at = ${sqlValue(checkedAt)},
     expiry_reason = 'missing-from-official-feed'
 WHERE source_key = 'dhaka-index-feed'
-  AND last_seen_at <> ${sqlValue(checkedAt)}
   AND expired_at IS NULL
   AND deleted_at IS NULL
-  AND (
-    CASE
+  AND CASE
+    WHEN CASE
       WHEN admin_deadline_override = 1 THEN admin_deadline_at
       ELSE deadline_at
-    END IS NULL
-    OR CASE
+    END IS NULL THEN last_seen_at <> ${sqlValue(checkedAt)}
+    ELSE CASE
       WHEN admin_deadline_override = 1 THEN admin_deadline_at
       ELSE deadline_at
     END < ${sqlValue(today)}
-  );
+  END;
 
 INSERT INTO job_feed_state (
   id,
