@@ -2,6 +2,10 @@
 
 All notable changes are documented here.
 
+## 1.9.8 - 2026-12-29
+
+- Rename the job detail action to Back and return to the previous page, including Bookmarks.
+
 ## 1.9.7 - 2026-12-27
 
 - Hide jobs once their application deadline passes, even when the job feed has not changed.
