@@ -4,6 +4,7 @@ import {
   acquireJobFeedSyncLease,
   applyOfficialFeed,
   expireFeedJobsPastDeadline,
+  expireReplacedFeedJobs,
   getJobFeedState,
   releaseJobFeedSyncLease,
   restoreMissingFeedJobsWithFutureDeadline,
@@ -127,6 +128,7 @@ export async function syncJobFeed(options: { force?: boolean } = {}) {
 
     if (response.status === 304) {
       await restoreMissingFeedJobsWithFutureDeadline();
+      await expireReplacedFeedJobs(checkedAt);
       // Deadlines pass even when the feed does not change. Once per Dhaka day
       // is enough and keeps D1 reads low.
       if (state?.last_checked_at?.slice(0, 10) !== checkedAt.slice(0, 10)) {

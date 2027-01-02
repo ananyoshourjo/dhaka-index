@@ -56,7 +56,9 @@ or applying the feed.
 
 Feed writes update base fields. A missing feed URL cannot expire a job whose
 effective deadline is today or later; those records remain visible until the
-deadline passes. `admin_title`, `admin_company`,
+deadline passes, unless the feed now lists the same vacancy under another URL.
+Then the replaced copy is hidden and its bookmarks move to the listed one.
+`admin_title`, `admin_company`,
 `admin_deadline_at`, `admin_deadline_override`, and `deleted_at` are
 administrator overrides or tombstones and are preserved.
 

@@ -2,6 +2,10 @@
 
 All notable changes are documented here.
 
+## 1.9.9 - 2027-01-02
+
+- Hide the older copy of a job when the feed moves it to another link, and carry bookmarks over to the current listing.
+
 ## 1.9.8 - 2026-12-29
 
 - Rename the job detail action to Back and return to the previous page, including Bookmarks.
