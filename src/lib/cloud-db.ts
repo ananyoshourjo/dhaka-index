@@ -3,6 +3,7 @@ import type { SeniorityLevel } from "@/lib/job-seniority";
 
 import { getCloudflareDb } from "@/lib/cloudflare";
 import { JOBS_PAGE_SIZE, type ActiveJobFilters } from "@/lib/job-search";
+import { findReplacedJobs, type ListedJob } from "@/lib/job-duplicates";
 import { parseJobFunctions, type JobFunction } from "@/lib/job-functions";
 import { nowDhakaIso, todayDhaka } from "@/lib/time";
 import type { JobContent } from "@/lib/job-content";
@@ -521,6 +522,70 @@ export async function expireFeedJobsPastDeadline(checkedAt: string) {
   return result.meta.changes ?? 0;
 }
 
+const LISTED_FEED_JOBS_SQL = `
+  SELECT
+    id,
+    COALESCE(admin_title, title) AS title,
+    COALESCE(admin_company, company) AS company,
+    canonical_url AS url,
+    apply_url AS applyUrl,
+    CASE
+      WHEN admin_deadline_override = 1 THEN admin_deadline_at
+      ELSE deadline_at
+    END AS deadlineAt,
+    last_seen_at AS lastSeenAt
+  FROM jobs
+  WHERE source_key = 'dhaka-index-feed'
+    AND expired_at IS NULL
+    AND deleted_at IS NULL
+`;
+
+const MOVE_BOOKMARKS_SQL = `
+  INSERT INTO job_user_state (user_id, job_id, bookmarked_at)
+  SELECT user_id, ?, bookmarked_at
+  FROM job_user_state
+  WHERE job_id = ? AND bookmarked_at IS NOT NULL AND archived_at IS NULL
+  ON CONFLICT(user_id, job_id) DO UPDATE SET
+    bookmarked_at = COALESCE(bookmarked_at, excluded.bookmarked_at)
+`;
+
+// This reason is not restored like a missing job; a feed import that lists the
+// URL again still reopens it.
+const EXPIRE_REPLACED_JOB_SQL = `
+  UPDATE jobs
+  SET expired_at = ?, expiry_reason = 'replaced-in-official-feed'
+  WHERE id = ? AND expired_at IS NULL
+`;
+
+/**
+ * The feed can move a vacancy to another URL. Hide the copy it replaced, which
+ * would otherwise stay listed until its deadline, and carry bookmarks over.
+ */
+export async function expireReplacedFeedJobs(checkedAt: string) {
+  const db = getCloudflareDb();
+  const { results } = await db
+    .prepare(LISTED_FEED_JOBS_SQL)
+    .all<Omit<ListedJob, "inFeed"> & { lastSeenAt: string }>();
+  const latestImport = results.reduce(
+    (latest, job) => (job.lastSeenAt > latest ? job.lastSeenAt : latest),
+    "",
+  );
+  const replaced = findReplacedJobs(
+    results.map((job) => ({ ...job, inFeed: job.lastSeenAt === latestImport })),
+  );
+
+  if (replaced.length) {
+    await db.batch(
+      replaced.flatMap(({ id, replacementId }) => [
+        db.prepare(MOVE_BOOKMARKS_SQL).bind(replacementId, id),
+        db.prepare(EXPIRE_REPLACED_JOB_SQL).bind(checkedAt, id),
+      ]),
+    );
+  }
+
+  return replaced.length;
+}
+
 export async function applyOfficialFeed(
   jobs: OfficialFeedJob[],
   input: {
@@ -652,6 +717,7 @@ export async function applyOfficialFeed(
     (total, result) => total + (result.meta.changes ?? 0),
     0,
   );
+  const replaced = await expireReplacedFeedJobs(input.checkedAt);
 
-  return { changed, received: jobs.length };
+  return { changed, received: jobs.length, replaced };
 }
